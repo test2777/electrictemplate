@@ -1,85 +1,98 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import content from "./content/landing.json";
 
 type NavItem = {
   id: string;
   label: string;
 };
 
-const navItems: NavItem[] = [
-  { id: "hero", label: "Start" },
-  { id: "uslugi", label: "Usługi" },
-  { id: "jak-pracujemy", label: "Jak pracujemy" },
-  { id: "dlaczego-my", label: "Dlaczego my" },
-  { id: "opinie", label: "Opinie" },
-  { id: "wycena", label: "Wycena" },
-  { id: "kontakt", label: "Kontakt" },
-];
+type TokenMap = Record<string, string>;
 
-const serviceCards = [
-  {
-    title: "Instalacje elektryczne",
-    description:
-      "Nowe instalacje w domu i mieszkaniu, modernizacje oraz przeróbki.",
-  },
-  {
-    title: "Awaryjne naprawy",
-    description: "Szybka diagnoza i usuwanie usterek, zwarć oraz przepięć.",
-  },
-  {
-    title: "Oświetlenie i osprzęt",
-    description:
-      "Montaż lamp, gniazdek, włączników oraz oświetlenia LED wewnątrz i na zewnątrz.",
-  },
-  {
-    title: "Rozdzielnie i zabezpieczenia",
-    description:
-      "Wymiana i rozbudowa rozdzielni, montaż zabezpieczeń i różnicówek.",
-  },
-];
-
-const processSteps = [
-  "Kontakt i krótki opis problemu",
-  "Diagnoza + wycena przed rozpoczęciem",
-  "Wykonanie + testy + gwarancja",
-];
-
-const benefits = [
-  "Terminowość i porządek po pracy",
-  "Bezpieczeństwo i zgodność z zasadami sztuki",
-  "Uczciwa, jasna wycena (bez naciągania)",
-  "Szybki dojazd: [OBSZAR]",
-];
-
-const testimonials = [
-  "⭐⭐⭐⭐⭐ „Szybko zdiagnozowana usterka, wszystko działa jak trzeba.” – Anna, [MIASTO]",
-  "⭐⭐⭐⭐⭐ „Konkretnie, punktualnie i z wyceną przed pracą.” – Michał, [MIASTO]",
-  "⭐⭐⭐⭐⭐ „Montaż oświetlenia i rozdzielni zrobiony bardzo równo.” – Karolina, [MIASTO]",
-];
-
-const faqs = [
-  {
-    question: "Czy robicie awarie?",
-    answer: "Tak, realizuję szybką diagnozę i naprawę usterek elektrycznych.",
-  },
-  {
-    question: "Ile kosztuje usługa?",
-    answer:
-      "Cena zależy od zakresu zlecenia. Wyślij opis, a oddzwonię z konkretną wyceną.",
-  },
-  {
-    question: "Jaki obszar obsługujecie?",
-    answer: "[OBSZAR].",
-  },
-];
+const navItems = content.navItems as NavItem[];
 
 export default function Home() {
   const [activeSection, setActiveSection] = useState<string>("hero");
-  const activeLabel = useMemo(
-    () => navItems.find((item) => item.id === activeSection)?.label ?? "Start",
-    [activeSection],
+
+  // useMemo zapamietuje wynik i przelicza go tylko, gdy zmieniaja sie zaleznosci.
+  // useMemo is a React Hook that lets you cache the result of a calculation between re-renders.
+  const baseTokens = useMemo<TokenMap>(
+    () => ({
+      name: content.business.name,
+      city: content.business.city,
+      centerCity: content.business.centerCity,
+      radiusKm: content.business.radiusKm,
+      phone: content.business.phone,
+      email: content.business.email,
+      hours: content.business.hours,
+      mapQuery: content.business.mapQuery,
+      ratingValue: content.business.ratingValue,
+      ratingCount: content.business.ratingCount,
+      yearsExperience: content.business.yearsExperience,
+      projectCount: content.business.projectCount,
+      experience: content.business.experience,
+      insurance: content.business.insurance,
+      invoice: content.business.invoice,
+      license: content.business.license,
+    }),
+    [],
   );
+
+  const areaText = useMemo(
+    () =>
+      content.business.areaTemplate.replace(
+        /\{(\w+)\}/g,
+        (_, key: string) => baseTokens[key] ?? "",
+      ),
+    [baseTokens],
+  );
+
+  const tokens = useMemo<TokenMap>(
+    () => ({
+      ...baseTokens,
+      area: areaText,
+    }),
+    [baseTokens, areaText],
+  );
+
+  const applyTokens = (value: string) =>
+    value.replace(/\{(\w+)\}/g, (_, key: string) => tokens[key] ?? "");
+
+  const phoneHref = `tel:${content.business.phone.replace(/[^\d+]/g, "")}`;
+  const smsHref = `sms:${content.business.smsPhone.replace(/[^\d+]/g, "")}`;
+  const mailHref = `mailto:${content.business.email}`;
+  const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(
+    applyTokens(content.business.mapQuery),
+  )}&output=embed`;
+
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": "Electrician",
+    name: content.business.name,
+    areaServed: areaText,
+    telephone: content.business.phone,
+    email: content.business.email,
+    openingHours: content.business.hours,
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: content.business.ratingValue,
+      reviewCount: content.business.ratingCount,
+    },
+  };
+
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: content.faq.items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer ? item.answer : applyTokens(item.answerTemplate ?? ""),
+      },
+    })),
+  };
 
   useEffect(() => {
     const sections = navItems
@@ -107,7 +120,16 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen bg-[var(--bg)] pb-20 text-[var(--text)] md:pb-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+
       <div className="electric-backdrop" aria-hidden />
       <header
         className={`sticky top-0 z-50 border-b transition-all duration-300 ${
@@ -123,7 +145,7 @@ export default function Home() {
               activeSection === "hero" ? "text-white" : "text-slate-900"
             }`}
           >
-            [FIRMA]
+            {content.business.name}
           </a>
           <div className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => (
@@ -142,89 +164,138 @@ export default function Home() {
               </a>
             ))}
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] ${
-              activeSection === "hero"
-                ? "bg-white/15 text-white"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {activeLabel}
-          </span>
         </nav>
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 py-8 md:gap-24 md:px-8">
         <section
           id="hero"
-          className="grid min-h-[82vh] items-center gap-10 rounded-[2rem] bg-slate-950 px-6 py-12 text-white shadow-[0_35px_70px_-45px_rgba(2,6,23,0.9)] md:grid-cols-[1.2fr_0.8fr] md:px-10"
+          className="grid min-h-[82vh] items-center gap-10 rounded-[2rem] bg-slate-950 px-6 py-12 text-white shadow-[0_35px_70px_-45px_rgba(2,6,23,0.9)] md:grid-cols-[1.1fr_0.9fr] md:px-10"
         >
           <div className="space-y-6">
             <p className="inline-flex rounded-full border border-white/20 px-4 py-2 text-xs uppercase tracking-[0.12em] text-slate-200">
-              Elektryk [MIASTO] i okolice
+              {applyTokens(content.hero.eyebrowTemplate)}
             </p>
             <h1 className="font-[family-name:var(--font-oswald)] text-4xl leading-tight tracking-tight md:text-6xl">
-              Elektryk [MIASTO] - szybkie terminy, bezpieczne wykonanie
+              {applyTokens(content.hero.titleTemplate)}
             </h1>
             <p className="max-w-2xl text-lg text-slate-200">
-              Instalacje • Naprawy • Oświetlenie • Rozdzielnie <br />
-              Dojazd w 24h • Darmowa wycena • Gwarancja na usługę
+              {content.hero.subtitle}
+              <br />
+              {content.hero.subline}
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-wrap items-center gap-4">
               <a
-                href="#kontakt"
-                className="rounded-full bg-[var(--brand)] px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.07em] text-slate-950 transition hover:brightness-105"
+                href={phoneHref}
+                className="rounded-full bg-[var(--brand)] px-7 py-3 text-center text-sm font-bold uppercase tracking-[0.07em] text-slate-950 transition hover:brightness-105"
               >
-                Zadzwoń: [TELEFON]
+                {applyTokens(content.hero.primaryCtaTemplate)}
               </a>
               <a
                 href="#wycena"
-                className="rounded-full border border-white/30 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.07em] transition hover:bg-white/10"
+                className="text-sm font-semibold text-slate-200 underline decoration-slate-400/60 underline-offset-4 hover:text-white"
               >
-                Poproś o wycenę
+                {content.hero.secondaryCta}
               </a>
+            </div>
+            <p className="text-sm font-semibold text-slate-300">
+              {content.business.responseTime}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {content.hero.trustBar.map((item) => (
+                <span
+                  key={item}
+                  className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs font-semibold"
+                >
+                  {applyTokens(item)}
+                </span>
+              ))}
             </div>
           </div>
 
-          <ul className="grid gap-4 rounded-3xl border border-white/20 bg-white/5 p-6">
-            <li className="rounded-2xl border border-white/15 bg-slate-900/50 p-4 text-slate-100">
-              Uprawnienia i doświadczenie
-            </li>
-            <li className="rounded-2xl border border-white/15 bg-slate-900/50 p-4 text-slate-100">
-              Bezpieczna diagnostyka
-            </li>
-            <li className="rounded-2xl border border-white/15 bg-slate-900/50 p-4 text-slate-100">
-              Jasna wycena przed pracą
-            </li>
-          </ul>
+          <div className="grid gap-4">
+            <div className="rounded-3xl border border-white/20 bg-white/5 p-5">
+              <div className="flex h-44 items-center justify-center rounded-2xl border border-dashed border-white/30 bg-slate-900/40 p-4 text-center text-sm text-slate-300">
+                <div>
+                  <p className="font-semibold">{content.hero.heroImage.label}</p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {content.hero.heroImage.hint}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-3xl border border-white/20 bg-white/5 p-5">
+              <h2 className="font-[family-name:var(--font-oswald)] text-2xl">
+                {content.hero.callCard.title}
+              </h2>
+              <div className="mt-4 space-y-2 text-sm text-slate-200">
+                <p>
+                  {content.hero.callCard.responseLabel}:{" "}
+                  <strong>{content.business.responseTime}</strong>
+                </p>
+                <p>
+                  {content.hero.callCard.hoursLabel}:{" "}
+                  <strong>{content.business.hours}</strong>
+                </p>
+                <p>
+                  {content.hero.callCard.areaLabel}:{" "}
+                  <strong>{areaText}</strong>
+                </p>
+              </div>
+              <a
+                href={phoneHref}
+                className="mt-5 inline-flex rounded-full bg-white px-5 py-2 text-sm font-bold uppercase tracking-[0.07em] text-slate-950"
+              >
+                {applyTokens(content.hero.primaryCtaTemplate)}
+              </a>
+            </div>
+          </div>
         </section>
 
         <section id="uslugi" className="scroll-mt-28 space-y-8">
           <h2 className="section-title">
-            Usługi elektryczne w [MIASTO] i okolicach
+            {applyTokens(content.services.titleTemplate)}
           </h2>
           <div className="grid gap-5 md:grid-cols-2">
-            {serviceCards.map((card) => (
+            {content.services.cards.map((card) => (
               <article
                 key={card.title}
                 className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
               >
-                <h3 className="font-[family-name:var(--font-oswald)] text-2xl text-slate-900">
+                <h3 className="flex items-center gap-2 font-[family-name:var(--font-oswald)] text-2xl text-slate-900">
+                  <span aria-hidden>{card.icon}</span>
                   {card.title}
                 </h3>
                 <p className="mt-3 text-slate-600">{card.description}</p>
               </article>
             ))}
           </div>
-          <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-slate-700">
-            Nie widzisz swojej usługi? Napisz - doradzę i wycenię.
-          </p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="#wycena"
+              className="rounded-full bg-slate-900 px-5 py-2 text-sm font-bold uppercase tracking-[0.07em] text-white"
+            >
+              {content.services.microCtaPrimary}
+            </a>
+            <a
+              href={phoneHref}
+              className="rounded-full border border-slate-300 px-5 py-2 text-sm font-bold uppercase tracking-[0.07em] text-slate-900"
+            >
+              {content.services.microCtaSecondary}
+            </a>
+          </div>
+          <a
+            href={content.services.footerLink}
+            className="inline-flex rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-slate-700 underline decoration-slate-400/70 underline-offset-4"
+          >
+            {content.services.footerNote}
+          </a>
         </section>
 
         <section id="jak-pracujemy" className="scroll-mt-28 space-y-8">
-          <h2 className="section-title">Prosto i bez niespodzianek</h2>
+          <h2 className="section-title">{content.process.title}</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            {processSteps.map((step, index) => (
+            {content.process.steps.map((step, index) => (
               <div
                 key={step}
                 className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -239,93 +310,114 @@ export default function Home() {
         </section>
 
         <section id="dlaczego-my" className="scroll-mt-28 space-y-8">
-          <h2 className="section-title">Dlaczego klienci wybierają [FIRMA]</h2>
+          <h2 className="section-title">
+            {applyTokens(content.benefits.titleTemplate)}
+          </h2>
           <div className="grid gap-4 md:grid-cols-2">
-            {benefits.map((benefit) => (
+            {content.benefits.items.map((benefit) => (
               <div
                 key={benefit}
                 className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
               >
-                <p className="font-semibold text-slate-900">{benefit}</p>
+                <p className="font-semibold text-slate-900">
+                  {applyTokens(benefit)}
+                </p>
               </div>
             ))}
           </div>
         </section>
 
         <section id="opinie" className="scroll-mt-28 space-y-8">
-          <h2 className="section-title">Opinie klientów</h2>
+          <h2 className="section-title">{content.testimonials.title}</h2>
+          <p className="inline-flex rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700">
+            {applyTokens(content.testimonials.ratingSummary)}
+          </p>
           <div className="grid gap-4 md:grid-cols-3">
-            {testimonials.map((testimonial) => (
+            {content.testimonials.items.map((testimonial) => (
               <blockquote
-                key={testimonial}
+                key={`${testimonial.author}-${testimonial.text}`}
                 className="rounded-3xl border border-slate-200 bg-white p-6 text-slate-700 shadow-sm"
               >
-                {testimonial}
+                <p>
+                  ⭐⭐⭐⭐⭐ &quot;{testimonial.text}&quot;
+                </p>
+                <p className="mt-3 text-sm font-semibold text-slate-900">
+                  {testimonial.author}, {applyTokens(testimonial.locationTemplate)}
+                </p>
+                <p className="text-xs uppercase tracking-[0.08em] text-slate-500">
+                  Zrodlo: {testimonial.source}
+                </p>
               </blockquote>
             ))}
           </div>
         </section>
 
         <section id="wycena" className="scroll-mt-28 space-y-8">
-          <h2 className="section-title">
-            Darmowa wycena - oddzwonię tego samego dnia
-          </h2>
+          <h2 className="section-title">{content.quoteForm.title}</h2>
           <form className="grid gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-2">
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Imię i nazwisko / Firma
-              <input
-                type="text"
-                className="rounded-xl border border-slate-300 px-4 py-3 text-base font-normal outline-none transition focus:border-[var(--accent)]"
-              />
-            </label>
-            <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Telefon (wymagane)
+              {content.quoteForm.fields.phone}
               <input
                 type="tel"
                 required
+                placeholder={content.quoteForm.placeholders.phone}
                 className="rounded-xl border border-slate-300 px-4 py-3 text-base font-normal outline-none transition focus:border-[var(--accent)]"
               />
             </label>
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700 md:col-span-2">
-              Opis zlecenia (wymagane)
+              {content.quoteForm.fields.description}
               <textarea
                 required
                 rows={5}
+                placeholder={content.quoteForm.placeholders.description}
                 className="rounded-xl border border-slate-300 px-4 py-3 text-base font-normal outline-none transition focus:border-[var(--accent)]"
               />
             </label>
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700 md:col-span-2">
-              Adres/okolica (opcjonalnie)
+              {content.quoteForm.fields.address}
               <input
                 type="text"
+                placeholder={content.quoteForm.placeholders.address}
                 className="rounded-xl border border-slate-300 px-4 py-3 text-base font-normal outline-none transition focus:border-[var(--accent)]"
               />
             </label>
             <label className="md:col-span-2 flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
               <input type="checkbox" className="mt-0.5 h-4 w-4" required />
               <span>
-                Wyrażam zgodę na kontakt w celu odpowiedzi na zapytanie.
+                {content.quoteForm.fields.consent}{" "}
+                <a
+                  href={content.quoteForm.privacy.url}
+                  className="font-semibold underline"
+                >
+                  {content.quoteForm.privacy.label}
+                </a>
               </span>
             </label>
             <button
               type="submit"
               className="md:col-span-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold uppercase tracking-[0.07em] text-white transition hover:bg-slate-800"
             >
-              Wyślij zapytanie
+              {content.quoteForm.submitLabel}
             </button>
           </form>
         </section>
 
         <section id="faq" className="space-y-8">
-          <h2 className="section-title">FAQ</h2>
+          <h2 className="section-title">{content.faq.title}</h2>
           <div className="grid gap-4">
-            {faqs.map((faq) => (
+            {content.faq.items.map((faq) => (
               <article
                 key={faq.question}
                 className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
               >
                 <h3 className="text-lg font-bold text-slate-900">{faq.question}</h3>
-                <p className="mt-2 text-slate-600">{faq.answer}</p>
+                <p className="mt-2 text-slate-600">
+                  {faq.answer
+                    ? faq.answer
+                    : faq.answerTemplate
+                      ? applyTokens(faq.answerTemplate)
+                      : ""}
+                </p>
               </article>
             ))}
           </div>
@@ -337,25 +429,33 @@ export default function Home() {
         >
           <div className="space-y-4">
             <h2 className="font-[family-name:var(--font-oswald)] text-3xl">
-              Kontakt
+              {content.contact.title}
             </h2>
             <p>
-              Telefon: <strong>[TELEFON]</strong>
+              {content.contact.phoneLabel}:{" "}
+              <a href={phoneHref} className="font-bold underline">
+                {content.business.phone}
+              </a>
             </p>
             <p>
-              Email: <strong>[EMAIL]</strong>
+              {content.contact.emailLabel}:{" "}
+              <a href={mailHref} className="font-bold underline">
+                {content.business.email}
+              </a>
             </p>
             <p>
-              Obszar: <strong>[OBSZAR]</strong>
+              {content.contact.areaLabel}:{" "}
+              <strong>{areaText}</strong>
             </p>
             <p>
-              Godziny: <strong>Pon-Sob 8:00-18:00</strong>
+              {content.contact.hoursLabel}:{" "}
+              <strong>{content.business.hours}</strong>
             </p>
           </div>
           <div className="overflow-hidden rounded-3xl border border-white/15 bg-slate-800">
             <iframe
               title="Mapa"
-              src="https://www.google.com/maps?q=%5BMIASTO%5D&output=embed"
+              src={mapUrl}
               width="100%"
               height="320"
               loading="lazy"
@@ -363,6 +463,23 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 p-3 backdrop-blur md:hidden">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2">
+          <a
+            href={phoneHref}
+            className="rounded-xl bg-slate-900 px-4 py-3 text-center text-sm font-bold uppercase text-white"
+          >
+            {content.mobileBar.callLabel}
+          </a>
+          <a
+            href={smsHref}
+            className="rounded-xl border border-slate-300 px-4 py-3 text-center text-sm font-bold uppercase text-slate-900"
+          >
+            {content.mobileBar.smsLabel}
+          </a>
+        </div>
+      </div>
     </div>
   );
 }

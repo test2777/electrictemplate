@@ -1,0 +1,181 @@
+{
+	"business": {
+		"name": "[FIRMA]",
+		"city": "[MIASTO]",
+		"centerCity": "Zywiec",
+		"radiusKm": "15",
+		"areaTemplate": "{centerCity} (centrum + {radiusKm} km)",
+		"phone": "[TELEFON]",
+		"email": "[EMAIL]",
+		"hours": "Pon-Sob 8:00-18:00",
+		"responseTime": "Oddzwaniam w 15 min / tego samego dnia",
+		"mapQuery": "{centerCity}",
+		"ratingValue": "4.9",
+		"ratingCount": "XX",
+		"yearsExperience": "X",
+		"projectCount": "X",
+		"insurance": "Ubezpieczenie OC",
+		"invoice": "Faktura / rachunek",
+		"license": "Uprawnienia SEP",
+		"experience": "10 lat doswiadczenia",
+		"smsPhone": "[TELEFON]"
+	},
+	"seo": {
+		"titleTemplate": "Elektryk {city} - instalacje, awarie, oswietlenie | {name}",
+		"descriptionTemplate": "Elektryk w {city} i okolicach. Instalacje, naprawy awarii, rozdzielnie, oswietlenie. Szybkie terminy, darmowa wycena, gwarancja. Zadzwon: {phone}."
+	},
+	"navItems": [
+		{ "id": "hero", "label": "Start" },
+		{ "id": "uslugi", "label": "Uslugi" },
+		{ "id": "jak-pracujemy", "label": "Jak pracujemy" },
+		{ "id": "dlaczego-my", "label": "Dlaczego my" },
+		{ "id": "opinie", "label": "Opinie" },
+		{ "id": "wycena", "label": "Wycena" },
+		{ "id": "kontakt", "label": "Kontakt" }
+	],
+	"hero": {
+		"eyebrowTemplate": "Elektryk {city} i okolice",
+		"titleTemplate": "Elektryk {city} - szybkie terminy, bezpieczne wykonanie",
+		"subtitle": "Instalacje • Naprawy • Oswietlenie • Rozdzielnie",
+		"subline": "Dojazd w 24h • Darmowa wycena • Gwarancja na usluge",
+		"primaryCtaTemplate": "Zadzwon: {phone}",
+		"secondaryCta": "Popros o wycene online",
+		"trustBar": [
+			"{license}",
+			"{experience}",
+			"Gwarancja",
+			"Dojazd: {area}",
+			"Ocena {ratingValue}★ (Google)"
+		],
+		"heroImage": {
+			"label": "Miejsce na zdjecie realizacji / auta firmowego",
+			"hint": "Wstaw tutaj jedno mocne zdjecie firmy."
+		},
+		"callCard": {
+			"title": "Zadzwon teraz",
+			"responseLabel": "Czas reakcji",
+			"hoursLabel": "Godziny",
+			"areaLabel": "Obszar"
+		}
+	},
+	"services": {
+		"titleTemplate": "Uslugi elektryczne w {city} i okolicach",
+		"cards": [
+			{
+				"icon": "⚡",
+				"title": "Instalacje elektryczne",
+				"description": "Nowe instalacje w domu i mieszkaniu, modernizacje oraz przerobki."
+			},
+			{
+				"icon": "🛠",
+				"title": "Awaryjne naprawy",
+				"description": "Szybka diagnoza i usuwanie usterek, zwarc oraz przepiec."
+			},
+			{
+				"icon": "💡",
+				"title": "Oswietlenie i osprzet",
+				"description": "Montaz lamp, gniazdek, wlacznikow oraz oswietlenia LED wewnatrz i na zewnatrz."
+			},
+			{
+				"icon": "🧰",
+				"title": "Rozdzielnie i zabezpieczenia",
+				"description": "Wymiana i rozbudowa rozdzielni, montaz zabezpieczen i roznicowek."
+			}
+		],
+		"footerNote": "Nie widzisz swojej uslugi? Kliknij i opisz problem.",
+		"footerLink": "#wycena",
+		"microCtaPrimary": "Zobacz wycene",
+		"microCtaSecondary": "Zadzwon - doradze"
+	},
+	"process": {
+		"title": "Prosto i bez niespodzianek",
+		"steps": [
+			"Kontakt i krotki opis problemu",
+			"Diagnoza + wycena przed rozpoczeciem",
+			"Wykonanie + testy + gwarancja"
+		]
+	},
+	"benefits": {
+		"titleTemplate": "Dlaczego klienci wybieraja {name}",
+		"items": [
+			"{license}",
+			"{invoice}",
+			"{insurance}",
+			"{yearsExperience} lat doswiadczenia / {projectCount} realizacji",
+			"Terminowosc i porzadek po pracy",
+			"Uczciwa, jasna wycena (bez naciagania)",
+			"Szybki dojazd: {area}"
+		]
+	},
+	"testimonials": {
+		"title": "Opinie klientow",
+		"ratingSummary": "{ratingValue}/5 na podstawie {ratingCount} opinii",
+		"items": [
+			{
+				"text": "Szybko zdiagnozowana usterka, wszystko dziala jak trzeba.",
+				"author": "Anna",
+				"locationTemplate": "{city}",
+				"source": "Google"
+			},
+			{
+				"text": "Konkretnie, punktualnie i z wycena przed praca.",
+				"author": "Michal",
+				"locationTemplate": "{city}",
+				"source": "Facebook"
+			},
+			{
+				"text": "Montaz oswietlenia i rozdzielni zrobiony bardzo rowno.",
+				"author": "Karolina",
+				"locationTemplate": "{city}",
+				"source": "Google"
+			}
+		]
+	},
+	"quoteForm": {
+		"title": "Darmowa wycena - oddzwonie tego samego dnia",
+		"fields": {
+			"phone": "Telefon (wymagane)",
+			"description": "Opis zlecenia (wymagane)",
+			"address": "Adres/okolica (opcjonalnie)",
+			"consent": "Wyrazam zgode na kontakt w celu odpowiedzi na zapytanie."
+		},
+		"placeholders": {
+			"phone": "Np. 600 123 456",
+			"description": "Np. brak pradu w kuchni, wyskakuje bezpiecznik...",
+			"address": "Np. Zywiec, Centrum"
+		},
+		"privacy": {
+			"label": "Polityka prywatnosci",
+			"url": "#"
+		},
+		"submitLabel": "Wyslij zapytanie"
+	},
+	"faq": {
+		"title": "FAQ",
+		"items": [
+			{
+				"question": "Czy robicie awarie?",
+				"answer": "Tak, realizuje szybka diagnoze i naprawe usterek elektrycznych."
+			},
+			{
+				"question": "Ile kosztuje usluga?",
+				"answer": "Cena zalezy od zakresu zlecenia. Wyslij opis, a oddzwonie z konkretna wycena."
+			},
+			{
+				"question": "Jaki obszar obslugujecie?",
+				"answerTemplate": "{area}."
+			}
+		]
+	},
+	"contact": {
+		"title": "Kontakt",
+		"phoneLabel": "Telefon",
+		"emailLabel": "Email",
+		"areaLabel": "Obszar",
+		"hoursLabel": "Godziny"
+	},
+	"mobileBar": {
+		"callLabel": "Zadzwon",
+		"smsLabel": "SMS / WhatsApp"
+	}
+}
