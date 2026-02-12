@@ -167,12 +167,13 @@ export default function Home() {
         </nav>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 py-8 md:gap-24 md:px-8">
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 pb-8 md:gap-24 md:px-8">
         <section
           id="hero"
-          className="grid min-h-[82vh] items-center gap-10 rounded-[2rem] bg-slate-950 px-6 py-12 text-white shadow-[0_35px_70px_-45px_rgba(2,6,23,0.9)] md:grid-cols-[1.1fr_0.9fr] md:px-10"
+          className="relative left-1/2 right-1/2 -mx-[50vw] flex min-h-screen w-screen items-center bg-slate-950 px-4 py-12 text-white md:px-8"
         >
-          <div className="space-y-6">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-[1.1fr_0.9fr]">
+            <div className="space-y-6">
             <p className="inline-flex rounded-full border border-white/20 px-4 py-2 text-xs uppercase tracking-[0.12em] text-slate-200">
               {applyTokens(content.hero.eyebrowTemplate)}
             </p>
@@ -211,43 +212,43 @@ export default function Home() {
                 </span>
               ))}
             </div>
-          </div>
+            </div>
 
-          <div className="grid gap-4">
-            <div className="rounded-3xl border border-white/20 bg-white/5 p-5">
-              <div className="flex h-44 items-center justify-center rounded-2xl border border-dashed border-white/30 bg-slate-900/40 p-4 text-center text-sm text-slate-300">
-                <div>
-                  <p className="font-semibold">{content.hero.heroImage.label}</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    {content.hero.heroImage.hint}
-                  </p>
+            <div className="grid gap-4">
+              <div className="rounded-3xl border border-white/20 bg-white/5 p-5">
+                <div className="flex h-44 items-center justify-center rounded-2xl border border-dashed border-white/30 bg-slate-900/40 p-4 text-center text-sm text-slate-300">
+                  <div>
+                    <p className="font-semibold">{content.hero.heroImage.label}</p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {content.hero.heroImage.hint}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="rounded-3xl border border-white/20 bg-white/5 p-5">
-              <h2 className="font-[family-name:var(--font-oswald)] text-2xl">
-                {content.hero.callCard.title}
-              </h2>
-              <div className="mt-4 space-y-2 text-sm text-slate-200">
-                <p>
-                  {content.hero.callCard.responseLabel}:{" "}
-                  <strong>{content.business.responseTime}</strong>
-                </p>
-                <p>
-                  {content.hero.callCard.hoursLabel}:{" "}
-                  <strong>{content.business.hours}</strong>
-                </p>
-                <p>
-                  {content.hero.callCard.areaLabel}:{" "}
-                  <strong>{areaText}</strong>
-                </p>
+              <div className="rounded-3xl border border-white/20 bg-white/5 p-5">
+                <h2 className="font-[family-name:var(--font-oswald)] text-2xl">
+                  {content.hero.callCard.title}
+                </h2>
+                <div className="mt-4 space-y-2 text-sm text-slate-200">
+                  <p>
+                    {content.hero.callCard.responseLabel}:{" "}
+                    <strong>{content.business.responseTime}</strong>
+                  </p>
+                  <p>
+                    {content.hero.callCard.hoursLabel}:{" "}
+                    <strong>{content.business.hours}</strong>
+                  </p>
+                  <p>
+                    {content.hero.callCard.areaLabel}: <strong>{areaText}</strong>
+                  </p>
+                </div>
+                <a
+                  href={phoneHref}
+                  className="mt-5 inline-flex rounded-full bg-white px-5 py-2 text-sm font-bold uppercase tracking-[0.07em] text-slate-950"
+                >
+                  {applyTokens(content.hero.primaryCtaTemplate)}
+                </a>
               </div>
-              <a
-                href={phoneHref}
-                className="mt-5 inline-flex rounded-full bg-white px-5 py-2 text-sm font-bold uppercase tracking-[0.07em] text-slate-950"
-              >
-                {applyTokens(content.hero.primaryCtaTemplate)}
-              </a>
             </div>
           </div>
         </section>
